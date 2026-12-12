@@ -1,55 +1,56 @@
-# Titanic ANN Workshop
+# کارگاه شبکه‌ی عصبی روی دیتاست تایتانیک
 
-A hands-on machine learning workshop that builds an Artificial Neural Network (ANN) to predict passenger survival on the Titanic dataset.
+در این پروژه با یک شبکه‌ی عصبی پیش‌بینی می‌کنیم که مسافران تایتانیک زنده می‌مانند یا نه (ستون `Survived`). همین مسئله را در دو نوت‌بوک حل کرده‌ایم: یکی ساده و یکی بهینه‌تر.
 
-## Notebooks
-
-| Notebook | Description |
-|----------|-------------|
-| `Basic_MLP_Titanic.ipynb` | Simple implementation: EDA, preprocessing, model building, evaluation and prediction |
-| `Optimal_MLP_Titanic.ipynb` | A cleaner, more optimal version of the same pipeline (coming soon) |
-
-Each notebook has English section titles with short Persian explanations.
-
-## Project Structure
+## ساختار پروژه
 
 ```
 Titanic-Ann-Workshop/
 ├── dataset/
 │   └── titanic.csv
 ├── Basic_MLP_Titanic.ipynb
+├── optimal_MLP_Titanic.ipynb
 ├── requirements.txt
 └── README.md
 ```
 
-## What the Basic Notebook Covers
+## نوت‌بوک‌ها
 
-- Exploratory data analysis: class balance, missing values, distributions, outliers and correlations
-- Preprocessing: imputation, encoding, train-test split and scaling
-- A simple ANN with one hidden layer, built with Keras
-- Evaluation with a confusion matrix and classification report
-- Predictions for new passengers
+### Basic_MLP_Titanic.ipynb
 
-## Getting Started
+نسخه‌ی ساده است و همه‌ی مراحل را یکی‌یکی و دستی انجام می‌دهیم:
 
-1. Clone the repository:
-   ```bash
-   git clone <repository-url>
-   cd Titanic-Ann-Workshop
-   ```
-2. (Optional) Create a virtual environment:
-   ```bash
-   python -m venv venv
-   source venv/Scripts/activate   # Git Bash on Windows
-   ```
-3. Install the requirements:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Open the notebook in Jupyter or VS Code and run the cells in order.
+- داده را بررسی می‌کنیم: ابعاد، مقادیر گمشده، توزیع سن و کرایه، مقادیر پرت و همبستگی
+- مقادیر گمشده را پر می‌کنیم: `Age` و `Fare` با میانه و `Embarked` با پرتکرارترین مقدار
+- `Sex` را به ۰ و ۱ تبدیل می‌کنیم و `Embarked` را one-hot می‌کنیم
+- داده را به آموزش و تست تقسیم و استاندارد می‌کنیم
+- یک شبکه‌ی عصبی ساده با Keras می‌سازیم (یک لایه‌ی مخفی با ۸ نورون) و ۵۰ epoch آموزش می‌دهیم
+- مدل را با confusion matrix و classification report ارزیابی می‌کنیم
+- برای چند مسافر جدید پیش‌بینی می‌کنیم
 
-> **Note:** The dataset path in the notebook is set to a local folder. Update it to match the location of `dataset/titanic.csv` on your machine.
+### optimal_MLP_Titanic.ipynb
 
-## Dataset
+همان مسئله است، ولی منظم‌تر و با ارزیابی دقیق‌تر:
 
-The Titanic passenger dataset, used to predict the `Survived` column.
+- پیش‌پردازش و مدل را در یک `Pipeline` قرار می‌دهیم
+- سن گمشده را با میانه‌ی همان گروه (جنسیت و کلاس بلیط) پر می‌کنیم. میانه‌ها فقط از داده‌ی آموزش محاسبه می‌شوند
+- مدل `MLPClassifier` است و با cross validation و grid search تنظیم می‌شود (تعداد نورون، تابع فعال‌سازی و solver)
+- نتیجه‌ی همه‌ی ترکیب‌ها را در یک جدول مقایسه می‌کنیم
+- بهترین مدل را فقط یک بار روی داده‌ی تست ارزیابی می‌کنیم: accuracy، precision، recall، F1، ROC AUC، confusion matrix و منحنی ROC
+- مسافر جدید را مستقیم با ستون‌های اصلی به مدل می‌دهیم
+
+## تفاوت دو نوت‌بوک
+
+| موضوع | Basic | Optimal |
+|---|---|---|
+| مدل | Keras (TensorFlow) | `MLPClassifier` از scikit-learn |
+| پر کردن سن | میانه‌ی کل ستون | میانه‌ی هر گروه (جنسیت و کلاس بلیط) |
+| پیش‌پردازش | مرحله‌های جدا از هم | یک `Pipeline` همراه مدل |
+| انتخاب مدل | یک ساختار ثابت (۸ نورون) | cross validation و grid search |
+| data leakage | مقادیر گمشده قبل از تقسیم داده پر می‌شوند | هر مرحله فقط از داده‌ی آموزش یاد می‌گیرد |
+| معیارها | accuracy، confusion matrix، classification report | accuracy، precision، recall، F1، ROC AUC، confusion matrix، منحنی ROC |
+| مسافر جدید | باید دستی کدگذاری شود (`Sex` به ۰ و ۱) | مستقیم با ستون‌های اصلی |
+
+## دیتاست
+
+دیتاست تایتانیک در پوشه‌ی `dataset` است. ستون هدف `Survived` است: ۰ یعنی زنده نماند و ۱ یعنی زنده ماند.
